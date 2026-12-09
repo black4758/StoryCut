@@ -5,7 +5,7 @@
 
 | 워크플로 | 트리거 | 하는 일 |
 |---|---|---|
-| `backend.yml` | `backend/**` 변경 (PR, push), 수동 실행 | bootJar 빌드 → (master/main push 시) Docker 이미지를 GHCR에 푸시 → (설정 시) 서버 배포 → (설정 시) Discord 알림 |
+| `backend.yml` | `backend/**` 변경 (PR, push), 수동 실행 | bootJar 빌드 + 단위 테스트 → (master/main push 시) Docker 이미지를 GHCR에 푸시 → (설정 시) 서버 배포 → (설정 시) Discord 알림 |
 | `android.yml` | `frontend/**` 변경 | Debug APK 빌드 + 단위 테스트, APK를 아티팩트로 업로드 |
 | `ai.yml` | `ai/**` 변경 | 문법 오류·정의되지 않은 이름 검사 (GPU 의존성은 설치하지 않음) |
 
@@ -60,6 +60,6 @@
 
 ### 백엔드 테스트
 
-`src/test` 의 테스트 코드가 현재 서비스 메서드 시그니처와 맞지 않아 컴파일되지 않습니다
-(예: `RoomDetailService.mapToResponse`, `VideoDetailService.findVideosByMemberId`).
-테스트를 고친 뒤 Variable `RUN_BACKEND_TESTS=true` 를 추가하면 CI에서 `*ServiceTest` 를 실행합니다.
+CI에서 서비스 단위 테스트(`*ServiceTest`, Mockito 기반)를 매번 실행합니다.
+DB·Redis·비밀 설정이 필요한 `StorycutApplicationTests.contextLoads` 는 제외됩니다.
+테스트가 실패하면 Actions 실행 화면에서 `backend-test-report` 를 내려받아 확인할 수 있습니다.

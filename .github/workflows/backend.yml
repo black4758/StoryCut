@@ -48,11 +48,17 @@ jobs:
           chmod +x ./gradlew
           ./gradlew clean bootJar --no-daemon
 
-      # 테스트 코드는 현재 서비스 시그니처와 맞지 않아 컴파일되지 않으므로 기본은 생략.
-      # 테스트를 고친 뒤 저장소 변수 RUN_BACKEND_TESTS=true 로 켜세요.
+      # 서비스 단위 테스트 (DB가 필요한 contextLoads 테스트는 제외)
       - name: Unit tests
-        if: vars.RUN_BACKEND_TESTS == 'true'
         run: ./gradlew test --no-daemon --tests '*ServiceTest'
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-report
+          path: backend/storycut/build/reports/tests/test
+          retention-days: 7
 
       - uses: actions/upload-artifact@v4
         with:
